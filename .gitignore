@@ -1,0 +1,12 @@
+bin/
+.ruv-swarm/
+*.dll
+*.so
+*.dylib
+*.exe
+*.lib
+*.exp
+*.obj
+*.o
+*.vsix
+.env

@@ -1,0 +1,78 @@
+# Ayaz
+
+**Türkçe programlama dili.** Anahtar sözcükleri, hata mesajları ve döngülerinin cümle dizilişi Türkçe.
+
+[![derle](https://github.com/solderion/ayaz/actions/workflows/derle.yml/badge.svg)](https://github.com/solderion/ayaz/actions/workflows/derle.yml)
+
+```ayaz
+sınıf Şehir
+  işlev kur(ad, plaka)
+    ben.ad = ad
+    ben.plaka = plaka
+  son
+son
+
+değişken şehirler = [Şehir("İzmir", 35), Şehir("Ankara", 6), Şehir("Çorum", 19)]
+şehirler.sırala(işlev(a, b) döndür a.plaka < b.plaka son)
+
+şehirler içindeki her ş için
+  yazdır("{ş.plaka}: {ş.ad.büyük_harf()}")
+son
+```
+
+## Özellikler
+
+- Değişken, sabit, işlev, kapanış, sınıf, kalıtım, liste, sözlük, hata yakalama
+- Türkçeye uygun büyük/küçük harf dönüşümü (`i`↔`İ`, `ı`↔`I`) ve alfabe sıralaması
+- Türkçe dizilişli döngüler: `koşul iken`, `liste içindeki her x için`
+- C ile yazılmış bayt kodu sanal makinesi
+- C eklentileriyle kitaplık geliştirme (liste, sözlük ve geri çağırma desteği)
+- `ayaz paketle` ile tek dosyalık program üretme
+- VS Code eklentisi: renklendirme, parçacıklar, hata denetimi, çalıştırma
+
+## Kurulum
+
+Kaynaktan derlenir.
+
+**Windows** (Visual Studio C++ araçları ve `clang` gerekir):
+
+```powershell
+git clone https://github.com/solderion/ayaz.git
+cd ayaz
+./scripts/derle.ps1
+./bin/ayaz.exe ornekler/tanitim.ayaz
+```
+
+**Linux ve macOS** (`gcc` ya da `clang` yeterli):
+
+```sh
+git clone https://github.com/solderion/ayaz.git
+cd ayaz
+sh scripts/derle.sh
+./bin/ayaz ornekler/tanitim.ayaz
+```
+
+**VS Code eklentisi** (derledikten sonra, Python 3 gerekir):
+
+```sh
+python scripts/vscode_paketle.py
+code --install-extension bin/ayaz-vscode-0.2.0.vsix
+```
+
+## Belgeler
+
+- [Dil kılavuzu](docs/kilavuz.md)
+- [Örnekler](ornekler/)
+- [C eklenti arayüzü](include/ayaz_eklenti.h)
+
+## Durum
+
+Ayaz henüz genç bir deney projesidir (sürüm 0.2.0). Söz dizimi değişebilir. Paket yöneticisi, ağ ve arayüz kitaplıkları, web ve mobil hedefleri yoktur.
+
+## Katkı
+
+Hata bildirimi ve öneriler için [issue açın](https://github.com/solderion/ayaz/issues). Testler:
+
+```sh
+./bin/ayaz tests/dil_testi.ayaz
+```

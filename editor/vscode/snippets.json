@@ -1,0 +1,9 @@
+{
+  "Eğer": { "prefix": "eğer", "body": ["eğer ${1:koşul} ise", "\t$0", "son"] },
+  "Eğer değilse": { "prefix": "eğerdeğilse", "body": ["eğer ${1:koşul} ise", "\t$2", "değilse", "\t$0", "son"] },
+  "Koşullu döngü": { "prefix": "iken", "body": ["${1:koşul} iken", "\t$0", "son"] },
+  "Liste döngüsü": { "prefix": "içindeki", "body": ["${1:liste} içindeki her ${2:öğe} için", "\t$0", "son"] },
+  "İşlev": { "prefix": "işlev", "body": ["işlev ${1:ad}(${2:parametreler})", "\t$0", "son"] },
+  "Sınıf": { "prefix": "sınıf", "body": ["sınıf ${1:Ad}", "\tişlev kur(${2:x})", "\t\tben.${2:x} = ${2:x}", "\tson", "\t$0", "son"] },
+  "Dene yakala": { "prefix": "dene", "body": ["dene", "\t$1", "yakala ${2:hata}", "\t$0", "son"] }
+}

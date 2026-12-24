@@ -1,0 +1,87 @@
+# Ayaz'a hızlı bakış
+değişken ad = "Ayaz"
+sabit YIL = 2026
+yazdır("Merhaba, {ad}! Yıl: {YIL}")
+
+# Koşullar
+değişken not_ = 72
+eğer not_ >= 85 ise
+  yazdır("pekiyi")
+değilse eğer not_ >= 70 ise
+  yazdır("iyi")
+değilse
+  yazdır("çalışmaya devam")
+son
+
+# Döngüler (a..b her iki ucu da içerir)
+her i içinde 1..5
+  eğer i == 2
+    devam
+  son
+  yaz(i, "")
+son
+yazdır()
+
+değişken n = 10
+n > 0 iken
+  n -= 3
+son
+yazdır("n =", n)
+
+# Liste ve sözlük
+değişken şehirler = ["İzmir", "Ankara", "Iğdır"]
+şehirler.ekle("Çanakkale")
+yazdır(şehirler, uzunluk(şehirler), şehirler[-1])
+yazdır(şehirler[0].küçük_harf(), şehirler[2].büyük_harf(), "istanbul".büyük_harf())
+
+değişken plaka = {"Ankara": 6, "İzmir": 35}
+plaka["Bursa"] = 16
+plaka içindeki her şehir için
+  yazdır("{şehir} -> {plaka[şehir]}")
+son
+
+# İşlevler ve kapanışlar
+işlev sayaç()
+  değişken s = 0
+  döndür işlev()
+    s += 1
+    döndür s
+  son
+son
+değişken say = sayaç()
+say()
+yazdır("sayaç:", say())
+
+değişken sayılar = [5, 2, 8, 1]
+yazdır(sayılar.sırala(), sayılar.eşle(işlev(x) döndür x * x son))
+yazdır(sayılar.süz(işlev(x) döndür x % 2 == 0 son))
+
+# Sınıflar ve kalıtım
+sınıf Hayvan
+  işlev kur(isim)
+    ben.isim = isim
+  son
+  işlev tanıt()
+    döndür "{ben.isim} bir hayvan"
+  son
+son
+
+sınıf Kedi : Hayvan
+  işlev tanıt()
+    döndür üst.tanıt() + " (miyav)"
+  son
+son
+yazdır(Kedi("Pamuk").tanıt())
+
+# Hata yönetimi
+dene
+  değişken x = 1 / 0
+yakala hata
+  yazdır("yakalandı:", hata)
+son
+
+# Kitaplıklar: hazır olanlar ve .ayaz dosyaları
+kullan matematik
+kullan istatistik
+yazdır(matematik.karekök(2), matematik.pi)
+yazdır(istatistik.ortalama(sayılar), istatistik.ortanca(sayılar))

@@ -1,0 +1,56 @@
+{
+  "name": "Ayaz",
+  "scopeName": "source.ayaz",
+  "patterns": [
+    { "include": "#aciklama" }, { "include": "#metin" }, { "include": "#tanim" },
+    { "include": "#sozcuk" }, { "include": "#sayi" }, { "include": "#cagri" }, { "include": "#islec" }
+  ],
+  "repository": {
+    "aciklama": { "match": "#.*$", "name": "comment.line.number-sign.ayaz" },
+    "metin": {
+      "patterns": [
+        {
+          "begin": "\"", "end": "\"", "name": "string.quoted.double.ayaz",
+          "patterns": [
+            { "match": "\\\\.", "name": "constant.character.escape.ayaz" },
+            {
+              "begin": "\\{", "end": "\\}", "name": "meta.embedded.ayaz",
+              "beginCaptures": { "0": { "name": "punctuation.section.embedded.begin.ayaz" } },
+              "endCaptures": { "0": { "name": "punctuation.section.embedded.end.ayaz" } },
+              "patterns": [{ "include": "$self" }]
+            }
+          ]
+        },
+        {
+          "begin": "'", "end": "'", "name": "string.quoted.single.ayaz",
+          "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.ayaz" }]
+        }
+      ]
+    },
+    "tanim": {
+      "patterns": [
+        {
+          "match": "(?<![\\p{L}\\p{N}_])(işlev)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+          "captures": { "1": { "name": "storage.type.function.ayaz" }, "2": { "name": "entity.name.function.ayaz" } }
+        },
+        {
+          "match": "(?<![\\p{L}\\p{N}_])(sınıf)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+          "captures": { "1": { "name": "storage.type.class.ayaz" }, "2": { "name": "entity.name.type.class.ayaz" } }
+        }
+      ]
+    },
+    "sozcuk": {
+      "patterns": [
+        { "match": "(?<![\\p{L}\\p{N}_])(eğer|ise|değilse|son|iken|her|içinde|içindeki|için|döndür|kır|devam|dene|yakala|fırlat)(?![\\p{L}\\p{N}_])", "name": "keyword.control.ayaz" },
+        { "match": "(?<![\\p{L}\\p{N}_])(kullan|olarak)(?![\\p{L}\\p{N}_])", "name": "keyword.control.import.ayaz" },
+        { "match": "(?<![\\p{L}\\p{N}_])(değişken|sabit|işlev|sınıf)(?![\\p{L}\\p{N}_])", "name": "storage.type.ayaz" },
+        { "match": "(?<![\\p{L}\\p{N}_])(ve|veya|değil)(?![\\p{L}\\p{N}_])", "name": "keyword.operator.logical.ayaz" },
+        { "match": "(?<![\\p{L}\\p{N}_])(doğru|yanlış|boş)(?![\\p{L}\\p{N}_])", "name": "constant.language.ayaz" },
+        { "match": "(?<![\\p{L}\\p{N}_])(ben|üst)(?![\\p{L}\\p{N}_])", "name": "variable.language.ayaz" }
+      ]
+    },
+    "sayi": { "match": "(?<![\\p{L}\\p{N}_])\\d[\\d_]*(\\.\\d+)?([eE][+-]?\\d+)?", "name": "constant.numeric.ayaz" },
+    "cagri": { "match": "[\\p{L}_][\\p{L}\\p{N}_]*(?=\\()", "name": "entity.name.function.ayaz" },
+    "islec": { "match": "==|!=|<=|>=|\\+=|-=|\\*=|/=|\\.\\.|[+\\-*/%^<>=]", "name": "keyword.operator.ayaz" }
+  }
+}

@@ -1,0 +1,5 @@
+sabit SAYI = 5
+
+işlev selamla(kime)
+  döndür "selam {kime}"
+son

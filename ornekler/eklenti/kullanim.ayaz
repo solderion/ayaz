@@ -1,0 +1,7 @@
+# C eklentisini Ayaz'dan kullanma
+kullan "hizli.eklenti" olarak hızlı
+kullan zaman
+
+değişken t = zaman.saat()
+yazdır("2 milyona kadar asal sayısı:", hızlı.asal_say(2000000))
+yazdır("süre (sn):", zaman.saat() - t)

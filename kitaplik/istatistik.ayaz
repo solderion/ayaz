@@ -1,0 +1,36 @@
+# Ayaz ile yazılmış örnek kitaplık:  kullan istatistik
+kullan matematik
+
+işlev toplam(liste)
+  değişken t = 0
+  her x içinde liste
+    t += x
+  son
+  döndür t
+son
+
+işlev ortalama(liste)
+  eğer uzunluk(liste) == 0
+    fırlat "boş listenin ortalaması alınamaz"
+  son
+  döndür toplam(liste) / uzunluk(liste)
+son
+
+işlev ortanca(liste)
+  değişken s = liste.parça(0, uzunluk(liste)).sırala()
+  değişken n = uzunluk(s)
+  eğer n == 0
+    fırlat "boş listenin ortancası alınamaz"
+  son
+  değişken orta = matematik.taban(n / 2)
+  eğer n % 2 == 1
+    döndür s[orta]
+  son
+  döndür (s[orta - 1] + s[orta]) / 2
+son
+
+işlev standart_sapma(liste)
+  değişken o = ortalama(liste)
+  değişken kareler = liste.eşle(işlev(x) döndür (x - o) ^ 2 son)
+  döndür matematik.karekök(ortalama(kareler))
+son

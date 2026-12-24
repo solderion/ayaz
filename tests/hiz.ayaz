@@ -1,0 +1,54 @@
+kullan zaman
+
+işlev fib(n)
+  eğer n < 2
+    döndür n
+  son
+  döndür fib(n - 1) + fib(n - 2)
+son
+
+işlev döngü()
+  değişken t = 0
+  her i içinde 1..10000000
+    t += i % 7
+  son
+  döndür t
+son
+
+sınıf Sayaç
+  işlev kur()
+    ben.n = 0
+  son
+  işlev art()
+    ben.n += 1
+  son
+son
+
+işlev nesne()
+  değişken s = Sayaç()
+  her i içinde 1..3000000
+    s.art()
+  son
+  döndür s.n
+son
+
+işlev kap()
+  değişken l = []
+  değişken d = {}
+  her i içinde 1..300000
+    l.ekle(i)
+    d["a{i}"] = i
+  son
+  döndür uzunluk(l) + uzunluk(d)
+son
+
+işlev ölç(ad, f)
+  değişken t = zaman.saat()
+  değişken r = f()
+  yazdır(ad, r, "süre", zaman.saat() - t)
+son
+
+ölç("fib(30)", işlev() döndür fib(30) son)
+ölç("döngü", döngü)
+ölç("nesne", nesne)
+ölç("liste+sözlük", kap)

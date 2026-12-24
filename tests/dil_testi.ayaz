@@ -1,0 +1,291 @@
+# Dil özellikleri testi; hata yoksa son satırda "TAMAM" yazar
+doğrula(1 + 2 * 3 == 7, "öncelik")
+doğrula(2 ^ 3 ^ 2 == 512, "üs sağdan")
+doğrula(-2 ^ 2 == -4, "eksi ve üs")
+doğrula(10 % 4 == 2 ve 7 / 2 == 3.5, "bölme")
+doğrula(değil yanlış ve (boş veya 5) == 5, "mantık")
+doğrula(1_000_000 == 1e6, "sayı yazımı")
+doğrula("a" < "b" ve 3 >= 3, "karşılaştırma")
+
+# metinler
+değişken k = "dünya"
+doğrula("merhaba {k}!" == "merhaba dünya!", "yerleştirme")
+doğrula("{1 + 1}{2}" == "22", "bitişik yerleştirme")
+doğrula("\{x}" == '{x}', "kaçış")
+doğrula("{k.büyük_harf()} {"iç"}" == "DÜNYA iç", "iç içe")
+doğrula(uzunluk("çığ") == 3 ve "çığ"[1] == "ı" ve "çığ"[-1] == "ğ", "utf8")
+doğrula("IĞDIR İLİ".küçük_harf() == "ığdır ili", "küçük harf")
+doğrula("ışık iğne".büyük_harf() == "IŞIK İĞNE", "büyük harf")
+doğrula("a,b,c".böl(",").birleştir("-") == "a-b-c", "böl birleştir")
+doğrula("  x  ".kırp() == "x" ve "aaa".değiştir("a", "bb") == "bbbbbb", "kırp değiştir")
+doğrula("şeker".bul("ker") == 2 ve "şeker".parça(1, 3) == "ek", "bul parça")
+doğrula("ek" içinde "şeker" ve 2 içinde [1, 2], "içinde")
+
+# listeler, sözlükler
+değişken l = [3, 1, 2]
+l[0] += 10
+doğrula(l[0] == 13 ve l.çıkar() == 2 ve uzunluk(l) == 2, "liste")
+doğrula(uzunluk(1..5) == 5, "aralık listesi")
+değişken s = {"a": 1, 2: "iki"}
+s["a"] += 1
+doğrula(s["a"] == 2 ve s[2] == "iki" ve s.al("yok", 9) == 9, "sözlük")
+s.sil("a")
+doğrula(değil ("a" içinde s) ve uzunluk(s) == 1, "silme")
+her i içinde 1..1000
+  s[i] = i
+  s.sil(i)
+son
+doğrula(uzunluk(s) == 0 veya uzunluk(s) == 1, "çok silme")
+doğrula([3, 1, 2].sırala(işlev(a, b) döndür a > b son)[0] == 3, "özel sıralama")
+
+# döngüler
+değişken t = 0
+her i içinde 1..10
+  eğer i == 3
+    devam
+  değilse eğer i == 8
+    kır
+  son
+  t += i
+son
+doğrula(t == 25, "kır devam")
+değişken harf = ""
+her c içinde "öçş"
+  harf = c + harf
+son
+doğrula(harf == "şçö", "metin döngüsü")
+
+# döngüde her kapanış kendi değerini yakalar
+değişken işlevler = []
+her i içinde 1..3
+  işlevler.ekle(işlev() döndür i son)
+son
+doğrula(işlevler[0]() == 1 ve işlevler[2]() == 3, "döngü kapanışı")
+
+# özyineleme ve karşılıklı çağrı
+işlev çift_mi(n)
+  eğer n == 0
+    döndür doğru
+  son
+  döndür tek_mi(n - 1)
+son
+işlev tek_mi(n)
+  eğer n == 0
+    döndür yanlış
+  son
+  döndür çift_mi(n - 1)
+son
+doğrula(çift_mi(10) ve tek_mi(7), "karşılıklı özyineleme")
+
+# sınıflar
+sınıf A
+  işlev kur(x)
+    ben.x = x
+  son
+  işlev al()
+    döndür ben.x
+  son
+son
+sınıf B : A
+  işlev kur(x, y)
+    üst.kur(x)
+    ben.y = y
+  son
+  işlev al()
+    döndür üst.al() + ben.y
+  son
+son
+değişken b = B(1, 2)
+b.x += 10
+doğrula(b.al() == 13 ve tür(b) == "B", "kalıtım")
+değişken bağlı = b.al
+doğrula(bağlı() == 13, "bağlı yöntem")
+
+# hatalar
+işlev patlat()
+  fırlat {"kod": 42}
+son
+değişken yakalanan = 0
+dene
+  patlat()
+yakala h
+  yakalanan = h["kod"]
+son
+doğrula(yakalanan == 42, "fırlat yakala")
+değişken sayaç = 0
+her i içinde 1..3
+  dene
+    [1][5]
+  yakala
+    sayaç += 1
+  son
+son
+doğrula(sayaç == 3, "çalışma hatası yakalama")
+her i içinde 1..1000
+  dene
+    eğer i > 0
+      devam
+    son
+  yakala
+  son
+son
+dene
+  [1, 2].eşle(işlev(x) fırlat "içeriden" son)
+yakala h
+  yakalanan = h
+son
+doğrula(yakalanan == "içeriden", "yerel koddan geçen hata")
+işlev sonsuz_özyineleme() sonsuz_özyineleme() son
+dene
+  sonsuz_özyineleme()
+yakala h
+  yakalanan = h
+son
+doğrula("yığın" içinde yakalanan, "yığın taşması")
+
+# çöp toplayıcı baskısı
+değişken tutulan = []
+her i içinde 1..300000
+  değişken geçici = {"ad": "öğe {i}", "l": [i, i + 1]}
+  eğer i % 10000 == 0
+    tutulan.ekle(geçici)
+  son
+son
+doğrula(uzunluk(tutulan) == 30 ve tutulan[29]["ad"] == "öğe 300000", "çöp toplayıcı")
+değişken büyük = (1..50000).eşle(işlev(x) döndür "m{x}" son)
+doğrula(büyük[49999] == "m50000", "çöp toplayıcı eşle")
+büyük.sırala(işlev(a, b)
+  değişken çöp = [a + b]
+  döndür a < b
+son)
+doğrula(büyük[0] == "m1", "çöp toplayıcı sırala")
+
+# kitaplıklar
+kullan matematik
+kullan dosya
+kullan istatistik
+doğrula(matematik.karekök(16) == 4, "matematik")
+doğrula(istatistik.ortanca([3, 1, 2]) == 2 ve istatistik.standart_sapma([2, 2]) == 0, "istatistik")
+dosya.yaz("deneme_çıktı.txt", "satır 1\n")
+dosya.ekle("deneme_çıktı.txt", "satır 2")
+doğrula(dosya.oku("deneme_çıktı.txt") == "satır 1\nsatır 2", "dosya")
+dosya.sil("deneme_çıktı.txt")
+doğrula(değil dosya.var_mı("deneme_çıktı.txt"), "dosya silme")
+kullan "yardimci" olarak y
+doğrula(y.selamla("x") == "selam x" ve y.SAYI == 5, "kullanıcı modülü")
+kullan "../ornekler/eklenti/hizli.eklenti" olarak hızlı
+doğrula(hızlı.asal_say(100) == 25, "C eklentisi")
+doğrula(hızlı.topla([1, 2, 3.5]) == 6.5 ve hızlı.topla([]) == 0, "eklenti liste alır")
+değişken adetler = hızlı.sayım(["elma", "armut", "elma", 0, -0])
+doğrula(uzunluk(adetler) == 3 ve adetler["elma"] == 2 ve adetler[0] == 2, "eklenti sözlük döndürür")
+değişken çiftler = hızlı.çiftler({"a": 1, "b": [doğru, boş]})
+doğrula(uzunluk(çiftler) == 2 ve çiftler[0][0] == "a" ve çiftler[1][1][0] == doğru, "eklenti sözlük alır")
+doğrula(uzunluk(hızlı.çiftler({})) == 0, "boş sözlük")
+yakalanan = boş
+dene
+  hızlı.topla("metin")
+yakala h
+  yakalanan = h
+son
+doğrula(yakalanan == "topla bir liste bekliyor", "eklenti tür hatası")
+her i içinde 1..20000
+  adetler = hızlı.sayım(["x{i}", "y{i}"])
+  doğrula(adetler["x{i}"] == 1, "eklenti ve çöp toplayıcı")
+son
+
+doğrula(["Zonguldak", "Çorum", "Iğdır", "İzmir", "Ceyhan", "Uşak", "Ünye"].sırala().birleştir(" ") == "Ceyhan Çorum Iğdır İzmir Uşak Ünye Zonguldak", "Türkçe sıralama")
+# eklentiden Ayaz işlevi çağırma
+doğrula(hızlı.dönüştür([1, 2], işlev(x) döndür x * 10 son)[1] == 20, "geri çağırma")
+doğrula(hızlı.dönüştür([5], metin)[0] == "5", "hazır işlevi geri çağırma")
+doğrula(hızlı.en_iyi([3, 9, 1], işlev(a, b) döndür a > b son) == 9, "karşılaştırıcı")
+
+# geri çağrı sırasında çöp toplanırken eklentinin elindekiler korunmalı
+değişken kaynak = (1..2000).eşle(işlev(i) döndür "öğe {i}" son)
+değişken sonuçlar = hızlı.dönüştür(kaynak, işlev(x)
+  değişken çöp = []
+  her i içinde 1..200
+    çöp.ekle({"a": "{x}-{i}"})
+  son
+  döndür [x + "!"]
+son)
+doğrula(uzunluk(sonuçlar) == 2000 ve sonuçlar[0][0] == "öğe 1!" ve sonuçlar[1999][0] == "öğe 2000!", "geri çağrı ve çöp toplayıcı")
+
+# seçilmiş öğe listeden silinse de yaşamalı
+değişken adlar = (1..50).eşle(işlev(i) döndür "ad {i}" son)
+değişken seçilen = hızlı.en_iyi(adlar, işlev(a, b)
+  eğer uzunluk(adlar) == 50
+    adlar[0] = "yeni"
+  son
+  her i içinde 1..20000
+    değişken çöp = "çöp {a} {i}"
+  son
+  döndür yanlış
+son)
+doğrula(seçilen == "ad 1", "silinen öğe korunur")
+
+# geri çağrıdaki hata Ayaz koduna ulaşır
+yakalanan = boş
+dene
+  hızlı.dönüştür([1], işlev(x) fırlat "geri çağrıda hata" son)
+yakala h
+  yakalanan = h
+son
+doğrula(yakalanan == "geri çağrıda hata", "geri çağrı hatası")
+doğrula(hızlı.dönüştür([1], işlev(x)
+  dene
+    fırlat "içeride"
+  yakala h
+    döndür h
+  son
+son)[0] == "içeride", "geri çağrıda dene")
+doğrula(hızlı.dönüştür([[1, 2], [3]], işlev(l) döndür hızlı.dönüştür(l, işlev(x) döndür x + 1 son) son)[1][0] == 4, "iç içe geri çağrı")
+işlev dön(x) döndür hızlı.dönüştür([x], dön) son
+yakalanan = ""
+dene
+  dön(1)
+yakala h
+  yakalanan = h
+son
+doğrula("yığın" içinde yakalanan, "sonsuz geri çağrı")
+doğrula(hızlı.topla([1]) == 1, "hatalardan sonra eklenti çalışır")
+
+# Türkçe diziliş
+değişken g = 5
+değişken adım = 0
+g > 0 iken
+  g -= 1
+  eğer g == 3
+    devam
+  son
+  adım += 1
+son
+doğrula(g == 0 ve adım == 4, "koşul iken")
+doğru iken
+  kır
+son
+
+değişken birikim = ""
+["a", "b"] içindeki her h için
+  birikim += h
+son
+"cd" içindeki her h için
+  birikim += h
+son
+doğrula(birikim == "abcd", "içindeki her")
+
+işlev topla_aralık(n)
+  değişken t = 0
+  değişken fonksiyonlar = []
+  1..n içindeki her i için
+    değişken iki = i * 2
+    fonksiyonlar.ekle(işlev() döndür iki son)
+    n + 1..n + 2 içindeki her j için
+      t += 0
+    son
+    t += i
+  son
+  döndür t + fonksiyonlar[0]()
+son
+doğrula(topla_aralık(4) == 12, "aralık içindeki her")
+
+yazdır("TAMAM")
