@@ -27,6 +27,8 @@ turler = """<?xml version="1.0" encoding="utf-8"?>
 <Default Extension="json" ContentType="application/json"/><Default Extension="js" ContentType="application/javascript"/>
 <Default Extension="vsixmanifest" ContentType="text/xml"/><Default Extension="ayaz" ContentType="text/plain"/>
 <Default Extension="exe" ContentType="application/octet-stream"/>
+<Default Extension="dll" ContentType="application/octet-stream"/><Default Extension="so" ContentType="application/octet-stream"/>
+<Default Extension="dylib" ContentType="application/octet-stream"/>
 </Types>
 """
 
@@ -43,5 +45,7 @@ with zipfile.ZipFile(cikti, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(ikili, "extension/bin/" + os.path.basename(ikili))
         kitaplik = os.path.join(kok, "kitaplik")
         for d in os.listdir(kitaplik):
-            z.write(os.path.join(kitaplik, d), "extension/kitaplik/" + d)
+            tam = os.path.join(kitaplik, d)
+            if os.path.isfile(tam):   # çekirdek/ kaynakları pakete girmez
+                z.write(tam, "extension/kitaplik/" + d)
 print("Hazır:", cikti, "(ayaz dahil)" if gomulu else "(ayaz hariç)")

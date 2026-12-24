@@ -1,0 +1,21 @@
+kullan "../kitaplik/türkçe" olarak tr
+
+işlev hece(s) döndür tr.hecele(s).birleştir("-") son
+doğrula(hece("Türkçe") == "Türk-çe", "hece 1")
+doğrula(hece("programlama") == "prog-ram-la-ma", "hece 2")
+doğrula(hece("saat") == "sa-at", "hece 3")
+doğrula(hece("İstanbul") == "İs-tan-bul", "hece 4")
+doğrula(hece("at") == "at" ve uzunluk(tr.hecele("")) == 0, "hece 5")
+doğrula(tr.büyük_ünlü_uyumu("çocuklar") ve değil tr.büyük_ünlü_uyumu("kitap"), "uyum")
+doğrula(tr.bulunma("İzmir") == "İzmir'de" ve tr.bulunma("Sinop") == "Sinop'ta", "bulunma")
+doğrula(tr.ayrılma("Muş") == "Muş'tan", "ayrılma")
+doğrula(tr.yönelme("Ankara") == "Ankara'ya" ve tr.yönelme("Ahmet") == "Ahmet'e", "yönelme")
+doğrula(tr.belirtme("Bolu") == "Bolu'yu" ve tr.belirtme("Ünye") == "Ünye'yi", "belirtme")
+doğrula(tr.tamlayan("Ordu") == "Ordu'nun" ve tr.tamlayan("Uşak") == "Uşak'ın", "tamlayan")
+doğrula(tr.çoğul("göl") == "göller" ve tr.çoğul("okul") == "okullar", "çoğul")
+doğrula(tr.yazıyla(0) == "sıfır" ve tr.yazıyla(1000) == "bin", "yazıyla 1")
+doğrula(tr.yazıyla(2026) == "iki bin yirmi altı", "yazıyla 2")
+doğrula(tr.yazıyla(1001000) == "bir milyon bin", "yazıyla 3")
+doğrula(tr.yazıyla(-105) == "eksi yüz beş", "yazıyla 4")
+doğrula(tr.yazıyla(21000100010) == "yirmi bir milyar yüz bin on", "yazıyla 5")
+yazdır("TAMAM")

@@ -1,0 +1,354 @@
+# Grafik: çizgi, dağılım, sütun ve pasta grafikleri çizip SVG olarak kaydeder.
+# kullan "grafik"
+#   değişken g = grafik.Grafik("Satışlar")
+#   g.sütun(["Ocak", "Şubat"], [12, 19])
+#   g.kaydet("satis.svg")
+# Sayılar Türkçe yazılır: 1.234,5 ve %45. Üzerine gelince değer görünür.
+kullan matematik
+kullan dosya
+
+# renk sırası sabittir; renk körlüğünde de ayırt edilecek biçimde dizilmiştir
+sabit RENKLER = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
+sabit MÜREKKEP = "#191919"
+sabit SOLUK = "#666666"
+sabit IZGARA = "#e7e7e7"
+sabit EKSEN = "#c2c2c2"
+
+sabit EN = 800
+sabit BOY = 480
+sabit SOL = 72
+sabit SAĞ = 24
+sabit ÜST = 72
+sabit ALT = 56
+
+işlev yuv(x)
+  döndür matematik.yuvarla(x * 100) / 100
+son
+
+# 1234567.5 -> "1.234.567,5"
+işlev biçimle(sayı_değeri, basamak)
+  değişken çarpan = 10 ^ basamak
+  değişken ölçekli = matematik.yuvarla(matematik.mutlak(sayı_değeri) * çarpan)
+  değişken tam = metin(matematik.taban(ölçekli / çarpan))
+  değişken gruplu = ""
+  uzunluk(tam) > 3 iken
+    gruplu = "." + tam.parça(uzunluk(tam) - 3, uzunluk(tam)) + gruplu
+    tam = tam.parça(0, uzunluk(tam) - 3)
+  son
+  değişken sonuç = tam + gruplu
+  değişken kesir = ölçekli % çarpan
+  eğer kesir > 0
+    değişken k = metin(kesir)
+    uzunluk(k) < basamak iken
+      k = "0" + k
+    son
+    k[-1] == "0" iken
+      k = k.parça(0, uzunluk(k) - 1)
+    son
+    sonuç = sonuç + "," + k
+  son
+  eğer sayı_değeri < 0 ve ölçekli > 0
+    sonuç = "-" + sonuç
+  son
+  döndür sonuç
+son
+
+işlev kaçır(m)
+  döndür metin(m).değiştir("&", "&amp;").değiştir("<", "&lt;").değiştir(">", "&gt;")
+son
+
+işlev yazı(x, y, içerik, boyut, renk, hizalama)
+  döndür "<text x='{yuv(x)}' y='{yuv(y)}' font-size='{boyut}' fill='{renk}' text-anchor='{hizalama}'>{kaçır(içerik)}</text>"
+son
+
+işlev çizgi_parçası(x1, y1, x2, y2, renk)
+  döndür "<line x1='{yuv(x1)}' y1='{yuv(y1)}' x2='{yuv(x2)}' y2='{yuv(y2)}' stroke='{renk}'/>"
+son
+
+# eksen için yuvarlak adımlar seçer
+sınıf Ölçek
+  işlev kur(küçük, büyük, baş, bitiş)
+    eğer küçük == büyük
+      küçük -= 1
+      büyük += 1
+    son
+    değişken ham = (büyük - küçük) / 5
+    değişken kat = 10 ^ matematik.taban(matematik.log10(ham))
+    değişken adım = 10 * kat
+    eğer ham / kat <= 1
+      adım = kat
+    değilse eğer ham / kat <= 2
+      adım = 2 * kat
+    değilse eğer ham / kat <= 5
+      adım = 5 * kat
+    son
+    ben.adım = adım
+    ben.alt = matematik.taban(küçük / adım) * adım
+    ben.üst_sınır = matematik.tavan(büyük / adım) * adım
+    ben.basamak = matematik.tavan(-matematik.log10(adım) - 0.000001)
+    eğer ben.basamak < 0
+      ben.basamak = 0
+    son
+    ben.baş = baş
+    ben.bitiş = bitiş
+  son
+
+  işlev yer(v)
+    döndür ben.baş + (v - ben.alt) / (ben.üst_sınır - ben.alt) * (ben.bitiş - ben.baş)
+  son
+
+  işlev çentikler()
+    değişken adet = matematik.yuvarla((ben.üst_sınır - ben.alt) / ben.adım)
+    döndür (0..adet).eşle(işlev(i) döndür ben.alt + i * ben.adım son)
+  son
+son
+
+işlev en_küçük(liste)
+  değişken m = liste[0]
+  liste içindeki her v için
+    eğer v < m
+      m = v
+    son
+  son
+  döndür m
+son
+
+işlev en_büyük(liste)
+  değişken m = liste[0]
+  liste içindeki her v için
+    eğer v > m
+      m = v
+    son
+  son
+  döndür m
+son
+
+işlev denetle_veri(a, b, ad)
+  doğrula(uzunluk(a) > 0, "{ad}: veri boş olamaz")
+  doğrula(uzunluk(a) == uzunluk(b), "{ad}: iki listenin boyu eşit olmalı")
+  b içindeki her v için
+    doğrula(tür(v) == "sayı" ve v - v == 0, "{ad}: değerler sonlu sayı olmalı")
+  son
+son
+
+sınıf Grafik
+  işlev kur(başlık)
+    ben.başlık = başlık
+    ben.tip = boş
+    ben.seriler = []
+    ben.x_adı = ""
+    ben.y_adı = ""
+  son
+
+  işlev eksenler(x_adı, y_adı)
+    ben.x_adı = x_adı
+    ben.y_adı = y_adı
+  son
+
+  işlev çizgi(xler, yler, ad)
+    ben.nokta_serisi("çizgi", xler, yler, ad)
+  son
+
+  işlev dağılım(xler, yler, ad)
+    ben.nokta_serisi("dağılım", xler, yler, ad)
+  son
+
+  işlev nokta_serisi(biçim, xler, yler, ad)
+    denetle_veri(xler, yler, biçim)
+    denetle_veri(yler, xler, biçim)
+    doğrula(ben.tip == boş veya ben.tip == "xy", "bu grafikte başka türde veri var")
+    doğrula(uzunluk(ben.seriler) < uzunluk(RENKLER), "bir grafikte en fazla 8 seri olabilir")
+    ben.tip = "xy"
+    ben.seriler.ekle({"biçim": biçim, "x": xler, "y": yler, "ad": ad})
+  son
+
+  işlev sütun(etiketler, değerler)
+    denetle_veri(etiketler, değerler, "sütun")
+    doğrula(ben.tip == boş, "sütun grafiği tek başına çizilir")
+    ben.tip = "sütun"
+    ben.seriler.ekle({"x": etiketler, "y": değerler})
+  son
+
+  işlev pasta(etiketler, değerler)
+    denetle_veri(etiketler, değerler, "pasta")
+    doğrula(ben.tip == boş, "pasta grafiği tek başına çizilir")
+    doğrula(uzunluk(değerler) <= uzunluk(RENKLER), "pasta: en fazla 8 dilim; küçükleri Diğer altında toplayın")
+    doğrula(en_küçük(değerler) >= 0 ve en_büyük(değerler) > 0, "pasta: değerler eksi olamaz, toplam sıfır olamaz")
+    ben.tip = "pasta"
+    ben.seriler.ekle({"x": etiketler, "y": değerler})
+  son
+
+  işlev svg()
+    doğrula(ben.tip != boş, "grafikte veri yok")
+    değişken p = ["<svg xmlns='http://www.w3.org/2000/svg' width='{EN}' height='{BOY}' viewBox='0 0 {EN} {BOY}' font-family='system-ui, Segoe UI, sans-serif'>"]
+    p.ekle("<rect width='{EN}' height='{BOY}' fill='#ffffff'/>")
+    p.ekle(yazı(24, 32, ben.başlık, 20, MÜREKKEP, "start"))
+    eğer ben.tip == "xy"
+      xy_çiz(ben, p)
+    değilse eğer ben.tip == "sütun"
+      sütun_çiz(ben, p)
+    değilse
+      pasta_çiz(ben, p)
+    son
+    p.ekle("</svg>")
+    döndür p.birleştir("\n") + "\n"
+  son
+
+  işlev kaydet(yol)
+    dosya.yaz(yol, ben.svg())
+  son
+son
+
+işlev y_ekseni(p, ölçek)
+  ölçek.çentikler() içindeki her v için
+    değişken y = ölçek.yer(v)
+    p.ekle(çizgi_parçası(SOL, y, EN - SAĞ, y, IZGARA))
+    p.ekle(yazı(SOL - 8, y + 4, biçimle(v, ölçek.basamak), 12, SOLUK, "end"))
+  son
+son
+
+işlev eksen_adları(g, p)
+  eğer g.x_adı != ""
+    p.ekle(yazı((SOL + EN - SAĞ) / 2, BOY - 12, g.x_adı, 13, SOLUK, "middle"))
+  son
+  eğer g.y_adı != ""
+    p.ekle(yazı(SOL - 48, ÜST - 12, g.y_adı, 13, SOLUK, "start"))
+  son
+son
+
+işlev xy_çiz(g, p)
+  değişken xler = []
+  değişken yler = []
+  g.seriler içindeki her s için
+    s["x"] içindeki her v için
+      xler.ekle(v)
+    son
+    s["y"] içindeki her v için
+      yler.ekle(v)
+    son
+  son
+  değişken xö = Ölçek(en_küçük(xler), en_büyük(xler), SOL, EN - SAĞ)
+  değişken yö = Ölçek(en_küçük(yler), en_büyük(yler), BOY - ALT, ÜST)
+  y_ekseni(p, yö)
+  p.ekle(çizgi_parçası(SOL, BOY - ALT, EN - SAĞ, BOY - ALT, EKSEN))
+  xö.çentikler() içindeki her v için
+    p.ekle(yazı(xö.yer(v), BOY - ALT + 20, biçimle(v, xö.basamak), 12, SOLUK, "middle"))
+  son
+  0..uzunluk(g.seriler) - 1 içindeki her n için
+    değişken s = g.seriler[n]
+    değişken renk = RENKLER[n]
+    değişken adet = uzunluk(s["x"])
+    değişken noktalar = (0..adet - 1).eşle(işlev(i) döndür "{yuv(xö.yer(s["x"][i]))},{yuv(yö.yer(s["y"][i]))}" son)
+    eğer s["biçim"] == "çizgi"
+      p.ekle("<polyline points='{noktalar.birleştir(" ")}' fill='none' stroke='{renk}' stroke-width='2' stroke-linejoin='round'/>")
+    son
+    # uzun çizgilerde noktalar görünmez ama üzerine gelince değer verir
+    değişken görünüm = "fill='{renk}' stroke='#ffffff' stroke-width='2'"
+    eğer s["biçim"] == "çizgi" ve adet > 30
+      görünüm = "fill='transparent'"
+    son
+    0..adet - 1 içindeki her i için
+      değişken ipucu = "{s["ad"]}: {biçimle(s["x"][i], 4)} → {biçimle(s["y"][i], 4)}"
+      p.ekle("<circle cx='{yuv(xö.yer(s["x"][i]))}' cy='{yuv(yö.yer(s["y"][i]))}' r='5' {görünüm}><title>{kaçır(ipucu)}</title></circle>")
+    son
+  son
+  eğer uzunluk(g.seriler) > 1
+    değişken x = SOL
+    0..uzunluk(g.seriler) - 1 içindeki her n için
+      p.ekle("<rect x='{x}' y='44' width='12' height='12' rx='3' fill='{RENKLER[n]}'/>")
+      p.ekle(yazı(x + 18, 55, g.seriler[n]["ad"], 13, SOLUK, "start"))
+      x += 18 + uzunluk(g.seriler[n]["ad"]) * 8 + 24
+    son
+  son
+  eksen_adları(g, p)
+son
+
+# veri ucu yuvarlak, tabanı düz sütun
+işlev sütun_yolu(x, genişlik, taban_y, uç_y)
+  değişken yön = 1
+  eğer uç_y > taban_y
+    yön = -1
+  son
+  değişken r = 4
+  eğer matematik.mutlak(taban_y - uç_y) < r
+    r = matematik.mutlak(taban_y - uç_y)
+  son
+  eğer genişlik / 2 < r
+    r = genişlik / 2
+  son
+  değişken iç = yuv(uç_y + yön * r)
+  döndür "M{yuv(x)},{yuv(taban_y)} V{iç} Q{yuv(x)},{yuv(uç_y)} {yuv(x + r)},{yuv(uç_y)} H{yuv(x + genişlik - r)} Q{yuv(x + genişlik)},{yuv(uç_y)} {yuv(x + genişlik)},{iç} V{yuv(taban_y)} Z"
+son
+
+işlev sütun_çiz(g, p)
+  değişken s = g.seriler[0]
+  değişken adet = uzunluk(s["y"])
+  değişken küçük = en_küçük(s["y"])
+  değişken büyük = en_büyük(s["y"])
+  eğer küçük > 0
+    küçük = 0
+  son
+  eğer büyük < 0
+    büyük = 0
+  son
+  değişken yö = Ölçek(küçük, büyük, BOY - ALT, ÜST)
+  y_ekseni(p, yö)
+  değişken dilim = (EN - SOL - SAĞ) / adet
+  değişken genişlik = dilim * 0.6
+  eğer genişlik > 64
+    genişlik = 64
+  son
+  0..adet - 1 içindeki her i için
+    değişken v = s["y"][i]
+    değişken orta = SOL + dilim * (i + 0.5)
+    değişken ipucu = "{s["x"][i]}: {biçimle(v, 4)}"
+    p.ekle("<path d='{sütun_yolu(orta - genişlik / 2, genişlik, yö.yer(0), yö.yer(v))}' fill='{RENKLER[0]}'><title>{kaçır(ipucu)}</title></path>")
+    p.ekle(yazı(orta, BOY - ALT + 20, s["x"][i], 12, SOLUK, "middle"))
+    # az sütunda değer doğrudan yazılır
+    eğer adet <= 12
+      değişken y = yö.yer(v) - 8
+      eğer v < 0
+        y = yö.yer(v) + 16
+      son
+      p.ekle(yazı(orta, y, biçimle(v, 2), 12, MÜREKKEP, "middle"))
+    son
+  son
+  p.ekle(çizgi_parçası(SOL, yö.yer(0), EN - SAĞ, yö.yer(0), EKSEN))
+  eksen_adları(g, p)
+son
+
+işlev pasta_çiz(g, p)
+  değişken s = g.seriler[0]
+  değişken toplam = 0
+  s["y"] içindeki her v için
+    toplam += v
+  son
+  sabit MX = 260
+  sabit MY = 268
+  sabit R = 168
+  değişken açı = -matematik.pi / 2
+  0..uzunluk(s["y"]) - 1 içindeki her i için
+    değişken v = s["y"][i]
+    değişken oran = v / toplam
+    değişken yeni = açı + oran * 2 * matematik.pi
+    değişken ipucu = "<title>{kaçır("{s["x"][i]}: {biçimle(v, 4)}")}</title>"
+    değişken stil = "fill='{RENKLER[i]}' stroke='#ffffff' stroke-width='2'"
+    eğer oran > 0.999999
+      p.ekle("<circle cx='{MX}' cy='{MY}' r='{R}' {stil}>{ipucu}</circle>")
+    değilse eğer v > 0
+      değişken büyük_yay = 0
+      eğer oran > 0.5
+        büyük_yay = 1
+      son
+      değişken x1 = yuv(MX + R * matematik.cos(açı))
+      değişken y1 = yuv(MY + R * matematik.sin(açı))
+      değişken x2 = yuv(MX + R * matematik.cos(yeni))
+      değişken y2 = yuv(MY + R * matematik.sin(yeni))
+      p.ekle("<path d='M{MX},{MY} L{x1},{y1} A{R},{R} 0 {büyük_yay} 1 {x2},{y2} Z' {stil}>{ipucu}</path>")
+    son
+    açı = yeni
+    değişken y = 130 + i * 30
+    p.ekle("<rect x='500' y='{y - 11}' width='12' height='12' rx='3' fill='{RENKLER[i]}'/>")
+    p.ekle(yazı(520, y, "{s["x"][i]}  %{biçimle(oran * 100, 1)}", 14, MÜREKKEP, "start"))
+  son
+son

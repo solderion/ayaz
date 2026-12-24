@@ -1,0 +1,36 @@
+# Grafik kitaplığı örneği: üç grafik çizip SVG olarak kaydeder
+kullan "grafik"
+kullan "tensör" olarak t
+kullan "sinir"
+
+# 1) sütun
+değişken nüfus = grafik.Grafik("En kalabalık beş il (milyon, 2023)")
+nüfus.sütun(["İstanbul", "Ankara", "İzmir", "Bursa", "Antalya"], [15.66, 5.8, 4.48, 3.21, 2.7])
+nüfus.kaydet("nufus.svg")
+
+# 2) pasta
+değişken gün = grafik.Grafik("Bir yazılımcının günü")
+gün.pasta(["Kod yazmak", "Hata aramak", "Toplantı", "Çay"], [4, 2.5, 1, 0.5])
+gün.kaydet("gun.svg")
+
+# 3) çizgi: sinir ağı XOR öğrenirken kayıp
+değişken X = t.matris([[0, 0], [0, 1], [1, 0], [1, 1]])
+değişken Y = t.matris([[0], [1], [1], [0]])
+değişken model = sinir.Sıralı([sinir.Doğrusal(2, 8), sinir.Tanh(), sinir.Doğrusal(8, 1), sinir.Sigmoid()])
+değişken eniyileyici = sinir.SGD(model.parametreler(), 1.0)
+değişken devirler = []
+değişken kayıplar = []
+1..300 içindeki her devir için
+  eniyileyici.sıfırla()
+  değişken kayıp = sinir.ortalama_kare_hata(model.ileri(X), Y)
+  kayıp.geri()
+  eniyileyici.adım()
+  devirler.ekle(devir)
+  kayıplar.ekle(kayıp.değer())
+son
+değişken eğitim = grafik.Grafik("Sinir ağı öğreniyor")
+eğitim.çizgi(devirler, kayıplar, "kayıp")
+eğitim.eksenler("devir", "kayıp")
+eğitim.kaydet("egitim.svg")
+
+yazdır("nufus.svg, gun.svg ve egitim.svg yazıldı")

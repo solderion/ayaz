@@ -1,0 +1,63 @@
+# Tensör kitaplığı testi: türevler sayısal yöntemle karşılaştırılır
+kullan "../kitaplik/tensör" olarak t
+kullan "../kitaplik/sinir" olarak sinir
+kullan matematik
+
+değişken c = t.matris([[1, 2], [3, 4]]).mçarp(t.matris([[5], [6]]))
+doğrula(c.satır == 2 ve c.sütun == 1 ve c.veri[0] == 17 ve c.veri[1] == 39, "matris çarpımı")
+
+# kayip(): parametrelerden 1x1 kayıp üreten işlev
+işlev türev_denetle(ad, parametreler, kayıp)
+  parametreler içindeki her p için
+    p.sıfırla()
+  son
+  kayıp().geri()
+  sabit h = 0.00001
+  parametreler içindeki her p için
+    0..uzunluk(p.veri) - 1 içindeki her i için
+      değişken eski = p.veri[i]
+      p.veri[i] = eski + h
+      değişken artı = kayıp().değer()
+      p.veri[i] = eski - h
+      değişken eksi = kayıp().değer()
+      p.veri[i] = eski
+      değişken sayısal = (artı - eksi) / (2 * h)
+      doğrula(matematik.mutlak(sayısal - p.türev[i]) < 0.0001, "{ad} türevi: {p.türev[i]} beklenen {sayısal}")
+    son
+  son
+son
+
+değişken A = t.rastgele(3, 4, 1)
+değişken B = t.rastgele(4, 2, 1)
+değişken b = t.rastgele(1, 2, 1)
+değişken s = t.rastgele(1, 1, 1)
+türev_denetle("mçarp", [A, B], işlev() döndür A.mçarp(B).ortalama() son)
+türev_denetle("yayılan toplama", [A, B, b], işlev() döndür A.mçarp(B).topla(b).tanh().ortalama() son)
+türev_denetle("çıkarma ve sayıyla çarpma", [A, B, b, s], işlev() döndür A.mçarp(B).çıkar(b).çarp(s).sigmoid().ortalama() son)
+türev_denetle("relu", [A], işlev() döndür A.relu().çarp(A).ortalama() son)
+türev_denetle("aynı tensör iki kez", [A], işlev() döndür A.topla(A).çarp(A).ortalama() son)
+
+değişken model = sinir.Sıralı([sinir.Doğrusal(3, 5), sinir.ReLU(), sinir.Doğrusal(5, 2), sinir.Tanh()])
+değişken X = t.rastgele(4, 3, 1)
+değişken Y = t.rastgele(4, 2, 1)
+türev_denetle("ağ", model.parametreler(), işlev() döndür sinir.ortalama_kare_hata(model.ileri(X), Y) son)
+
+# eğitim kaybı azaltmalı
+değişken eniyileyici = sinir.SGD(model.parametreler(), 0.1)
+değişken ilk = sinir.ortalama_kare_hata(model.ileri(X), Y).değer()
+her devir içinde 1..300
+  eniyileyici.sıfırla()
+  sinir.ortalama_kare_hata(model.ileri(X), Y).geri()
+  eniyileyici.adım()
+son
+doğrula(sinir.ortalama_kare_hata(model.ileri(X), Y).değer() < ilk / 2, "eğitim")
+
+değişken yakalandı = yanlış
+dene
+  A.mçarp(A)
+yakala h
+  yakalandı = doğru
+son
+doğrula(yakalandı, "uyumsuz boyut hatası")
+
+yazdır("TAMAM")

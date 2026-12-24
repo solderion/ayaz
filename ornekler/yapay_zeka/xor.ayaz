@@ -1,0 +1,25 @@
+# Küçük bir sinir ağı XOR işlemini öğreniyor
+kullan "tensör" olarak t
+kullan "sinir"
+
+değişken X = t.matris([[0, 0], [0, 1], [1, 0], [1, 1]])
+değişken Y = t.matris([[0], [1], [1], [0]])
+
+değişken model = sinir.Sıralı([
+  sinir.Doğrusal(2, 8), sinir.Tanh(),
+  sinir.Doğrusal(8, 1), sinir.Sigmoid()
+])
+değişken eniyileyici = sinir.SGD(model.parametreler(), 1.0)
+
+1..2000 içindeki her devir için
+  eniyileyici.sıfırla()
+  değişken kayıp = sinir.ortalama_kare_hata(model.ileri(X), Y)
+  kayıp.geri()
+  eniyileyici.adım()
+  eğer devir % 400 == 0
+    yazdır("devir {devir}: kayıp {kayıp.değer()}")
+  son
+son
+
+yazdır("tahminler:")
+model.ileri(X).yazdır_tablo()

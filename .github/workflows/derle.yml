@@ -14,6 +14,9 @@ jobs:
         run: |
           sh scripts/derle.sh
           ./bin/ayaz tests/dil_testi.ayaz
+          ./bin/ayaz tests/tensor_testi.ayaz
+          ./bin/ayaz tests/turkce_testi.ayaz
+          ./bin/ayaz tests/grafik_testi.ayaz
           ./bin/ayaz paketle ornekler/tanitim.ayaz -o "$RUNNER_TEMP/tanitim"
           "$RUNNER_TEMP/tanitim"
       - name: Derle ve dene (Windows)
@@ -22,6 +25,9 @@ jobs:
         run: |
           ./scripts/derle.ps1
           ./bin/ayaz.exe tests/dil_testi.ayaz
+          ./bin/ayaz.exe tests/tensor_testi.ayaz
+          ./bin/ayaz.exe tests/turkce_testi.ayaz
+          ./bin/ayaz.exe tests/grafik_testi.ayaz
           ./bin/ayaz.exe paketle ornekler/tanitim.ayaz -o "$env:RUNNER_TEMP/tanitim.exe"
           & "$env:RUNNER_TEMP/tanitim.exe"
       - uses: actions/upload-artifact@v4

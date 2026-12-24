@@ -1,0 +1,9 @@
+# Türkçenin kurallarıyla çalışan program
+kullan "türkçe"
+
+["İzmir", "Ankara", "Sinop", "Muş"] içindeki her şehir için
+  yazdır("{türkçe.yönelme(şehir)} gidiyorum, {türkçe.bulunma(şehir)} kalacağım.")
+son
+
+yazdır(türkçe.hecele("programlama").birleştir("-"))
+yazdır(türkçe.yazıyla(2026))

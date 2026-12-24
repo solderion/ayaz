@@ -20,6 +20,32 @@ değişken şehirler = [Şehir("İzmir", 35), Şehir("Ankara", 6), Şehir("Çoru
 son
 ```
 
+## Türkçe bilmek burada avantaj
+
+```ayaz
+kullan "türkçe"
+yazdır(türkçe.yönelme("Ankara"))            # Ankara'ya
+yazdır(türkçe.hecele("programlama"))        # ["prog", "ram", "la", "ma"]
+yazdır(türkçe.yazıyla(2026))                # iki bin yirmi altı
+```
+
+Kitaplıklar: `türkçe` (dil kuralları), `grafik` (çizgi, dağılım, sütun ve pasta grafikleri), `tensör` ve `sinir` (otomatik türevli küçük sinir ağları), `istatistik`. Kendi kitaplığınızı eklemek için: [kitaplık yazma ve katkı rehberi](docs/kitaplik_yazma.md).
+
+## Grafik çizmek
+
+```ayaz
+kullan "grafik"
+değişken g = grafik.Grafik("En kalabalık beş il (milyon, 2023)")
+g.sütun(["İstanbul", "Ankara", "İzmir", "Bursa", "Antalya"], [15.66, 5.8, 4.48, 3.21, 2.7])
+g.kaydet("nufus.svg")
+```
+
+![Sütun grafiği](docs/gorseller/nufus.svg)
+
+Ayaz ile eğitilen bir sinir ağının kaybı ([örneğin tamamı](ornekler/grafik_ornegi.ayaz)):
+
+![Çizgi grafiği](docs/gorseller/egitim.svg)
+
 ## Özellikler
 
 - Değişken, sabit, işlev, kapanış, sınıf, kalıtım, liste, sözlük, hata yakalama
@@ -62,6 +88,7 @@ code --install-extension bin/ayaz-vscode-0.2.0.vsix
 ## Belgeler
 
 - [Dil kılavuzu](docs/kilavuz.md)
+- [Kitaplık yazma ve katkı rehberi](docs/kitaplik_yazma.md)
 - [Örnekler](ornekler/)
 - [C eklenti arayüzü](include/ayaz_eklenti.h)
 
@@ -75,6 +102,9 @@ Hata bildirimi ve öneriler için [issue açın](https://github.com/solderion/ay
 
 ```sh
 ./bin/ayaz tests/dil_testi.ayaz
+./bin/ayaz tests/tensor_testi.ayaz
+./bin/ayaz tests/turkce_testi.ayaz
+./bin/ayaz tests/grafik_testi.ayaz
 ```
 
 ## Lisans

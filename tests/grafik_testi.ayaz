@@ -1,0 +1,54 @@
+kullan "../kitaplik/grafik" olarak gr
+kullan dosya
+
+doğrula(gr.biçimle(1234567.5, 2) == "1.234.567,5", "binlik ve ondalık")
+doğrula(gr.biçimle(0.05, 2) == "0,05" ve gr.biçimle(-1000, 0) == "-1.000", "küçük ve eksi")
+doğrula(gr.biçimle(-0.0001, 2) == "0" ve gr.biçimle(2.999, 2) == "3", "yuvarlama")
+
+işlev fırlatır(f)
+  dene
+    f()
+  yakala h
+    döndür doğru
+  son
+  döndür yanlış
+son
+
+işlev geçerli(s)
+  döndür "<svg" içinde s ve "</svg>" içinde s ve değil ("nan" içinde s) ve değil ("inf" içinde s)
+son
+
+değişken g = gr.Grafik("A < B & C")
+g.çizgi([1, 2, 3], [2, 4, 3], "bir")
+g.dağılım([1, 2, 3], [1, 1, 1], "iki")
+değişken s = g.svg()
+doğrula(geçerli(s) ve "A &lt; B &amp; C" içinde s ve "<polyline" içinde s ve ">iki</text>" içinde s, "çizgi ve dağılım")
+
+değişken b = gr.Grafik("sütun")
+b.sütun(["a", "b", "c"], [5, -3, 0])
+s = b.svg()
+doğrula(geçerli(s) ve s.böl("<path").birleştir("") != s ve uzunluk(s.böl("<path")) == 4, "sütun")
+
+değişken p = gr.Grafik("pasta")
+p.pasta(["x", "y"], [3, 1])
+s = p.svg()
+doğrula(geçerli(s) ve "x  %75" içinde s ve "y  %25" içinde s, "pasta")
+
+değişken tek = gr.Grafik("tek dilim")
+tek.pasta(["x", "y"], [5, 0])
+doğrula("<circle" içinde tek.svg(), "tam daire")
+
+değişken düz = gr.Grafik("sabit")
+düz.çizgi([1, 1], [7, 7], "d")
+doğrula(geçerli(düz.svg()), "aynı değerler")
+
+doğrula(fırlatır(işlev() gr.Grafik("boş").svg() son), "veri yok")
+doğrula(fırlatır(işlev() gr.Grafik("h").sütun(["a"], [1, 2]) son), "boy uyuşmazlığı")
+doğrula(fırlatır(işlev() gr.Grafik("h").pasta(["a"], [-1]) son), "eksi dilim")
+doğrula(fırlatır(işlev() b.pasta(["a"], [1]) son), "karışık tür")
+
+g.kaydet("deneme_grafik.svg")
+doğrula(dosya.var_mı("deneme_grafik.svg"), "kaydet")
+dosya.sil("deneme_grafik.svg")
+
+yazdır("TAMAM")

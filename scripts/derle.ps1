@@ -19,4 +19,8 @@ if ($LASTEXITCODE -ne 0) { throw "derleme başarısız" }
 clang -O3 -shared "$kok\ornekler\eklenti\hizli.c" -o "$kok\ornekler\eklenti\hizli.dll"
 if ($LASTEXITCODE -ne 0) { throw "eklenti derlenemedi" }
 Remove-Item "$kok\ornekler\eklenti\hizli.lib", "$kok\ornekler\eklenti\hizli.exp" -ErrorAction SilentlyContinue
+# tensör kitaplığının C çekirdeği
+clang -O3 -shared "$kok\kitaplik\cekirdek\tensor_cekirdek.c" -o "$kok\kitaplik\tensor_cekirdek.dll"
+if ($LASTEXITCODE -ne 0) { throw "tensör çekirdeği derlenemedi" }
+Remove-Item "$kok\kitaplik\tensor_cekirdek.lib", "$kok\kitaplik\tensor_cekirdek.exp" -ErrorAction SilentlyContinue
 Write-Host "Hazır: $kok\bin\ayaz.exe"

@@ -1,0 +1,192 @@
+# Tensör: otomatik türev alan matrisler.  kullan "tensör" olarak t
+# Her tensör satır × sütun boyutludur; veri satır satır düz listede durur.
+kullan "tensor_cekirdek.eklenti" olarak ç
+kullan matematik
+
+değişken tur = 0
+
+sınıf Tensör
+  işlev kur(veri, satır, sütun)
+    doğrula(uzunluk(veri) == satır * sütun, "tensör: veri boyu {satır}×{sütun} ile uyuşmuyor")
+    ben.veri = veri
+    ben.satır = satır
+    ben.sütun = sütun
+    ben.türev = boş
+    ben.atalar = []
+    ben.geriye = boş
+    ben.işaret = 0
+  son
+
+  # diğer: aynı boyutta, tek satır (her satıra yayılır) ya da 1×1
+  işlev topla(diğer)
+    döndür ikili_işlem("+", ben, diğer)
+  son
+
+  işlev çıkar(diğer)
+    döndür ikili_işlem("-", ben, diğer)
+  son
+
+  işlev çarp(diğer)
+    döndür ikili_işlem("*", ben, diğer)
+  son
+
+  # matris çarpımı
+  işlev mçarp(diğer)
+    değişken a = ben
+    değişken b = diğer
+    doğrula(a.sütun == b.satır, "mçarp: {a.satır}×{a.sütun} ile {b.satır}×{b.sütun} çarpılamaz")
+    değişken ç_veri = ç.mçarp(a.veri, b.veri, a.satır, a.sütun, b.sütun)
+    değişken sonuç = Tensör(ç_veri, a.satır, b.sütun)
+    sonuç.atalar = [a, b]
+    sonuç.geriye = işlev()
+      değişken bt = ç.devrik(b.veri, b.satır, b.sütun)
+      biriktir(a, ç.mçarp(sonuç.türev, bt, sonuç.satır, sonuç.sütun, a.sütun))
+      değişken at = ç.devrik(a.veri, a.satır, a.sütun)
+      biriktir(b, ç.mçarp(at, sonuç.türev, a.sütun, a.satır, sonuç.sütun))
+    son
+    döndür sonuç
+  son
+
+  işlev relu()
+    değişken a = ben
+    döndür tekli_işlem(a, ç.tekli("relu", a.veri), işlev(y)
+      döndür ç.tekli("relu_türev", a.veri)
+    son)
+  son
+
+  işlev tanh()
+    değişken a = ben
+    döndür tekli_işlem(a, ç.tekli("tanh", a.veri), işlev(y)
+      döndür y.eşle(işlev(v) döndür 1 - v * v son)
+    son)
+  son
+
+  işlev sigmoid()
+    değişken a = ben
+    döndür tekli_işlem(a, ç.tekli("sigmoid", a.veri), işlev(y)
+      döndür y.eşle(işlev(v) döndür v * (1 - v) son)
+    son)
+  son
+
+  # tüm öğelerin ortalaması (1×1)
+  işlev ortalama()
+    değişken a = ben
+    değişken n = uzunluk(a.veri)
+    değişken sonuç = Tensör([ç.indirge(a.veri, 1)[0] / n], 1, 1)
+    sonuç.atalar = [a]
+    sonuç.geriye = işlev()
+      değişken pay = sonuç.türev[0] / n
+      biriktir(a, a.veri.eşle(işlev(v) döndür pay son))
+    son
+    döndür sonuç
+  son
+
+  # 1×1 tensörün sayı değeri
+  işlev değer()
+    doğrula(uzunluk(ben.veri) == 1, "değer() yalnızca 1×1 tensörde kullanılır")
+    döndür ben.veri[0]
+  son
+
+  # bu tensöre göre tüm ataların türevini hesaplar
+  işlev geri()
+    doğrula(uzunluk(ben.veri) == 1, "geri() yalnızca 1×1 tensörden başlar")
+    tur += 1
+    değişken sıra = []
+    sırala_çizge(ben, sıra)
+    sıra içindeki her d için
+      eğer d.geriye != boş
+        d.türev = boş
+      son
+    son
+    ben.türev = [1]
+    sıra.ters()
+    sıra içindeki her d için
+      eğer d.geriye != boş ve d.türev != boş
+        d.geriye()
+      son
+    son
+  son
+
+  işlev sıfırla()
+    ben.türev = boş
+  son
+
+  işlev yazdır_tablo()
+    0..ben.satır - 1 içindeki her i için
+      yazdır(ben.veri.parça(i * ben.sütun, (i + 1) * ben.sütun))
+    son
+  son
+son
+
+işlev sırala_çizge(düğüm, sıra)
+  eğer düğüm.işaret == tur
+    döndür boş
+  son
+  düğüm.işaret = tur
+  düğüm.atalar içindeki her ata için
+    sırala_çizge(ata, sıra)
+  son
+  sıra.ekle(düğüm)
+son
+
+işlev biriktir(tensör, türev)
+  eğer tensör.türev == boş
+    tensör.türev = türev
+  değilse
+    tensör.türev = ç.ikili("+", tensör.türev, türev)
+  son
+son
+
+işlev ikili_işlem(işlem, a, b)
+  değişken aynı = a.satır == b.satır ve a.sütun == b.sütun
+  değişken satır_yay = b.satır == 1 ve a.sütun == b.sütun
+  doğrula(aynı veya satır_yay veya uzunluk(b.veri) == 1, "boyutlar uyuşmuyor: {a.satır}×{a.sütun} ve {b.satır}×{b.sütun}")
+  değişken sonuç = Tensör(ç.ikili(işlem, a.veri, b.veri), a.satır, a.sütun)
+  sonuç.atalar = [a, b]
+  sonuç.geriye = işlev()
+    değişken g = sonuç.türev
+    değişken ga = g
+    değişken gb = g
+    eğer işlem == "-"
+      gb = ç.ikili("*", g, [-1])
+    değilse eğer işlem == "*"
+      ga = ç.ikili("*", g, b.veri)
+      gb = ç.ikili("*", g, a.veri)
+    son
+    biriktir(a, ga)
+    biriktir(b, ç.indirge(gb, uzunluk(b.veri)))
+  son
+  döndür sonuç
+son
+
+# yerel_türev(y): çıktının her öğesinin girdiye göre türevi
+işlev tekli_işlem(a, veri, yerel_türev)
+  değişken sonuç = Tensör(veri, a.satır, a.sütun)
+  sonuç.atalar = [a]
+  sonuç.geriye = işlev()
+    biriktir(a, ç.ikili("*", sonuç.türev, yerel_türev(sonuç.veri)))
+  son
+  döndür sonuç
+son
+
+# [[1, 2], [3, 4]] biçimindeki listeden tensör
+işlev matris(satırlar)
+  değişken veri = []
+  satırlar içindeki her s için
+    doğrula(uzunluk(s) == uzunluk(satırlar[0]), "matris: satır boyları eşit olmalı")
+    s içindeki her x için
+      veri.ekle(x)
+    son
+  son
+  döndür Tensör(veri, uzunluk(satırlar), uzunluk(satırlar[0]))
+son
+
+işlev sıfırlar(satır, sütun)
+  döndür Tensör((1..satır * sütun).eşle(işlev(i) döndür 0 son), satır, sütun)
+son
+
+# -ölçek ile +ölçek arasında rastgele değerler
+işlev rastgele(satır, sütun, ölçek)
+  değişken veri = (1..satır * sütun).eşle(işlev(i) döndür (matematik.rastgele() * 2 - 1) * ölçek son)
+  döndür Tensör(veri, satır, sütun)
+son

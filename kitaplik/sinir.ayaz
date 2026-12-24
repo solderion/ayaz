@@ -1,0 +1,98 @@
+# Sinir ağları: katmanlar, kayıp ve eniyileyici.  kullan "sinir"
+# Yeni katman yazmak için Katman'dan türetip ileri() ve parametreler() yazın.
+kullan "tensör" olarak t
+kullan matematik
+
+sınıf Katman
+  işlev ileri(x)
+    fırlat "{tür(ben)}: ileri(x) yazılmamış"
+  son
+
+  işlev parametreler()
+    döndür []
+  son
+son
+
+sınıf Doğrusal : Katman
+  işlev kur(giriş, çıkış)
+    ben.ağırlık = t.rastgele(giriş, çıkış, matematik.karekök(6 / (giriş + çıkış)))
+    ben.yanlılık = t.sıfırlar(1, çıkış)
+  son
+
+  işlev ileri(x)
+    döndür x.mçarp(ben.ağırlık).topla(ben.yanlılık)
+  son
+
+  işlev parametreler()
+    döndür [ben.ağırlık, ben.yanlılık]
+  son
+son
+
+sınıf ReLU : Katman
+  işlev ileri(x)
+    döndür x.relu()
+  son
+son
+
+sınıf Tanh : Katman
+  işlev ileri(x)
+    döndür x.tanh()
+  son
+son
+
+sınıf Sigmoid : Katman
+  işlev ileri(x)
+    döndür x.sigmoid()
+  son
+son
+
+# katmanları sırayla uygular
+sınıf Sıralı : Katman
+  işlev kur(katmanlar)
+    ben.katmanlar = katmanlar
+  son
+
+  işlev ileri(x)
+    ben.katmanlar içindeki her k için
+      x = k.ileri(x)
+    son
+    döndür x
+  son
+
+  işlev parametreler()
+    değişken hepsi = []
+    ben.katmanlar içindeki her k için
+      k.parametreler() içindeki her p için
+        hepsi.ekle(p)
+      son
+    son
+    döndür hepsi
+  son
+son
+
+işlev ortalama_kare_hata(tahmin, hedef)
+  değişken fark = tahmin.çıkar(hedef)
+  döndür fark.çarp(fark).ortalama()
+son
+
+# basit gradyan inişi
+sınıf SGD
+  işlev kur(parametreler, hız)
+    ben.parametreler = parametreler
+    ben.hız = hız
+  son
+
+  işlev sıfırla()
+    ben.parametreler içindeki her p için
+      p.sıfırla()
+    son
+  son
+
+  işlev adım()
+    ben.parametreler içindeki her p için
+      eğer p.türev != boş
+        t.ç.adım(p.veri, p.türev, ben.hız)
+      son
+    son
+  son
+son

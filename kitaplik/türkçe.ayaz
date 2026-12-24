@@ -1,0 +1,173 @@
+# Türkçenin ses kuralları: heceleme, ünlü uyumu, ekler, sayıyı yazıya çevirme.
+# kullan "türkçe"
+kullan matematik
+
+sabit ÜNLÜLER = "aeıioöuüâîû"
+sabit KALIN = "aıouâû"
+sabit SERT = "fstkçşhp"
+
+işlev ünlü_mü(harf)
+  döndür harf.küçük_harf() içinde ÜNLÜLER
+son
+
+işlev son_ünlü(sözcük)
+  değişken s = sözcük.küçük_harf()
+  değişken i = uzunluk(s) - 1
+  i >= 0 iken
+    eğer ünlü_mü(s[i])
+      döndür s[i]
+    son
+    i -= 1
+  son
+  döndür "e"
+son
+
+# "Türkçe" -> ["Türk", "çe"]
+işlev hecele(sözcük)
+  değişken ünlüler = []
+  0..uzunluk(sözcük) - 1 içindeki her i için
+    eğer ünlü_mü(sözcük[i])
+      ünlüler.ekle(i)
+    son
+  son
+  değişken heceler = []
+  değişken baş = 0
+  1..uzunluk(ünlüler) - 1 içindeki her n için
+    # iki ünlü arasındaki son ünsüz sonraki heceye geçer
+    değişken kes = ünlüler[n]
+    eğer kes - ünlüler[n - 1] > 1
+      kes -= 1
+    son
+    heceler.ekle(sözcük.parça(baş, kes))
+    baş = kes
+  son
+  eğer uzunluk(sözcük) > 0
+    heceler.ekle(sözcük.parça(baş, uzunluk(sözcük)))
+  son
+  döndür heceler
+son
+
+işlev büyük_ünlü_uyumu(sözcük)
+  değişken kalın = 0
+  değişken ince = 0
+  sözcük.küçük_harf() içindeki her h için
+    eğer ünlü_mü(h)
+      eğer h içinde KALIN
+        kalın += 1
+      değilse
+        ince += 1
+      son
+    son
+  son
+  döndür kalın == 0 veya ince == 0
+son
+
+işlev geniş(sözcük)
+  eğer son_ünlü(sözcük) içinde KALIN
+    döndür "a"
+  son
+  döndür "e"
+son
+
+işlev dar(sözcük)
+  değişken ü = son_ünlü(sözcük)
+  eğer ü içinde "aıâ"
+    döndür "ı"
+  değilse eğer ü içinde "ou"
+    döndür "u"
+  değilse eğer ü içinde "öü"
+    döndür "ü"
+  son
+  döndür "i"
+son
+
+işlev sert_mi(sözcük)
+  döndür sözcük.küçük_harf()[-1] içinde SERT
+son
+
+# ünlüyle biten sözcükte araya kaynaştırma harfi girer
+işlev kaynaştır(sözcük, harf)
+  eğer ünlü_mü(sözcük[-1])
+    döndür harf
+  son
+  döndür ""
+son
+
+# Aşağıdaki ekler özel adlar içindir: kesme işaretiyle yazılır, ünsüz yumuşamaz.
+
+# İzmir'de, Sinop'ta
+işlev bulunma(ad)
+  değişken d = "d"
+  eğer sert_mi(ad)
+    d = "t"
+  son
+  döndür "{ad}'{d}{geniş(ad)}"
+son
+
+# İzmir'den, Sinop'tan
+işlev ayrılma(ad)
+  döndür bulunma(ad) + "n"
+son
+
+# Ankara'ya, Ahmet'e
+işlev yönelme(ad)
+  döndür "{ad}'{kaynaştır(ad, "y")}{geniş(ad)}"
+son
+
+# Ankara'yı, Ahmet'i
+işlev belirtme(ad)
+  döndür "{ad}'{kaynaştır(ad, "y")}{dar(ad)}"
+son
+
+# Ankara'nın, Ahmet'in
+işlev tamlayan(ad)
+  döndür "{ad}'{kaynaştır(ad, "n")}{dar(ad)}n"
+son
+
+işlev çoğul(sözcük)
+  döndür "{sözcük}l{geniş(sözcük)}r"
+son
+
+sabit BİRLER = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"]
+sabit ONLAR = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"]
+sabit BÖLÜKLER = ["", "bin", "milyon", "milyar"]
+
+# 1234 -> "bin iki yüz otuz dört"   (tam sayılar, 10^12'den küçük)
+işlev yazıyla(n)
+  doğrula(n == matematik.taban(n) ve matematik.mutlak(n) < 1e12, "yazıyla: tam sayı bekleniyor (|n| < 10^12)")
+  eğer n == 0
+    döndür "sıfır"
+  son
+  eğer n < 0
+    döndür "eksi " + yazıyla(-n)
+  son
+  değişken sözcükler = []
+  değişken bölük = 3
+  bölük >= 0 iken
+    değişken üçlü = matematik.taban(n / 1000 ^ bölük) % 1000
+    eğer üçlü > 0
+      değişken yüzler = matematik.taban(üçlü / 100)
+      eğer yüzler > 1
+        sözcükler.ekle(BİRLER[yüzler])
+      son
+      eğer yüzler > 0
+        sözcükler.ekle("yüz")
+      son
+      eğer üçlü >= 10
+        değişken onlar = matematik.taban(üçlü / 10) % 10
+        eğer onlar > 0
+          sözcükler.ekle(ONLAR[onlar])
+        son
+      son
+      # "bir bin" denmez
+      eğer üçlü % 10 > 0 ve değil (bölük == 1 ve üçlü == 1)
+        sözcükler.ekle(BİRLER[üçlü % 10])
+      son
+      eğer bölük > 0
+        sözcükler.ekle(BÖLÜKLER[bölük])
+      son
+    son
+    bölük -= 1
+  son
+  döndür sözcükler.birleştir(" ")
+son
