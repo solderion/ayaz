@@ -76,3 +76,7 @@ Hata bildirimi ve öneriler için [issue açın](https://github.com/solderion/ay
 ```sh
 ./bin/ayaz tests/dil_testi.ayaz
 ```
+
+## Lisans
+
+[MIT](LICENSE)

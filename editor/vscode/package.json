@@ -4,26 +4,73 @@
   "description": "Ayaz programlama dili: renklendirme, parçacıklar, çalıştırma ve hata denetimi",
   "version": "0.2.0",
   "publisher": "ayaz-dili",
-  "engines": { "vscode": "^1.75.0" },
-  "categories": ["Programming Languages"],
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
   "main": "./extension.js",
-  "activationEvents": ["onLanguage:ayaz"],
+  "activationEvents": [
+    "onLanguage:ayaz"
+  ],
   "capabilities": {
-    "untrustedWorkspaces": { "supported": "limited", "description": "Güvenilmeyen klasörlerde yalnızca renklendirme çalışır." }
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Güvenilmeyen klasörlerde yalnızca renklendirme çalışır."
+    }
   },
   "contributes": {
     "languages": [
-      { "id": "ayaz", "aliases": ["Ayaz", "ayaz"], "extensions": [".ayaz"], "configuration": "./language-configuration.json" }
+      {
+        "id": "ayaz",
+        "aliases": [
+          "Ayaz",
+          "ayaz"
+        ],
+        "extensions": [
+          ".ayaz"
+        ],
+        "configuration": "./language-configuration.json"
+      }
     ],
     "grammars": [
-      { "language": "ayaz", "scopeName": "source.ayaz", "path": "./syntaxes/ayaz.tmLanguage.json" }
+      {
+        "language": "ayaz",
+        "scopeName": "source.ayaz",
+        "path": "./syntaxes/ayaz.tmLanguage.json"
+      }
     ],
-    "snippets": [{ "language": "ayaz", "path": "./snippets.json" }],
-    "commands": [{ "command": "ayaz.calistir", "title": "Ayaz: Dosyayı Çalıştır", "icon": "$(play)" }],
+    "snippets": [
+      {
+        "language": "ayaz",
+        "path": "./snippets.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "ayaz.calistir",
+        "title": "Ayaz: Dosyayı Çalıştır",
+        "icon": "$(play)"
+      }
+    ],
     "menus": {
-      "editor/title/run": [{ "command": "ayaz.calistir", "when": "resourceLangId == ayaz", "group": "navigation" }]
+      "editor/title/run": [
+        {
+          "command": "ayaz.calistir",
+          "when": "resourceLangId == ayaz",
+          "group": "navigation"
+        }
+      ]
     },
-    "keybindings": [{ "command": "ayaz.calistir", "key": "ctrl+f5", "mac": "cmd+f5", "when": "editorLangId == ayaz" }],
+    "keybindings": [
+      {
+        "command": "ayaz.calistir",
+        "key": "ctrl+f5",
+        "mac": "cmd+f5",
+        "when": "editorLangId == ayaz"
+      }
+    ],
     "configuration": {
       "title": "Ayaz",
       "properties": {
@@ -35,5 +82,6 @@
         }
       }
     }
-  }
+  },
+  "license": "MIT"
 }
