@@ -32,7 +32,7 @@ son
 
 ## Kurulum
 
-Kaynaktan derlenir.
+Kaynaktan derlenir. Testler her değişiklikte Windows, Linux (x64 ve ARM) ve macOS üzerinde otomatik çalışır.
 
 **Windows** (Visual Studio C++ araçları ve `clang` gerekir):
 

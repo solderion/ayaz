@@ -14,12 +14,16 @@ jobs:
         run: |
           sh scripts/derle.sh
           ./bin/ayaz tests/dil_testi.ayaz
+          ./bin/ayaz paketle ornekler/tanitim.ayaz -o "$RUNNER_TEMP/tanitim"
+          "$RUNNER_TEMP/tanitim"
       - name: Derle ve dene (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           ./scripts/derle.ps1
           ./bin/ayaz.exe tests/dil_testi.ayaz
+          ./bin/ayaz.exe paketle ornekler/tanitim.ayaz -o "$env:RUNNER_TEMP/tanitim.exe"
+          & "$env:RUNNER_TEMP/tanitim.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: ayaz-${{ matrix.os }}

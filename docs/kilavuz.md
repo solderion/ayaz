@@ -19,7 +19,7 @@ Ayaz, anahtar sözcükleri ve hata mesajları Türkçe olan, küçük ve hızlı
 
 ## 1. Başlarken
 
-Ayaz Windows, Linux ve macOS için yazılmıştır; şu ana kadar yalnızca Windows'ta denenmiştir.
+Ayaz Windows, Linux ve macOS'ta çalışır.
 
 Windows'ta derlemek için Visual Studio C++ araçları ve `clang` gerekir. Proje klasöründe:
 
@@ -551,7 +551,7 @@ Bunlar değişken ya da işlev adı olamaz:
 
 ### Bu sürümün sınırları
 
-- Yalnızca Windows'ta denenmiştir; Linux ve macOS derlemesi henüz doğrulanmamıştır.
+- VS Code eklentisinin paketlenmesi yalnızca Windows'ta denenmiştir.
 - Web ve mobil hedefleri yoktur.
 - Paket yöneticisi, ağ ve arayüz kitaplıkları yoktur.
 - Program makine koduna derlenmez; Ayaz'ın sanal makinesinde çalışır.
