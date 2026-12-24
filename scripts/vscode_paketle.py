@@ -15,6 +15,7 @@ manifest = """<?xml version="1.0" encoding="utf-8"?>
     <DisplayName>{displayName}</DisplayName>
     <Description xml:space="preserve">{description}</Description>
     <Categories>Programming Languages</Categories>
+    <Icon>extension/icon.png</Icon>
   </Metadata>
   <Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation>
   <Dependencies/>
@@ -26,6 +27,7 @@ turler = """<?xml version="1.0" encoding="utf-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="json" ContentType="application/json"/><Default Extension="js" ContentType="application/javascript"/>
 <Default Extension="vsixmanifest" ContentType="text/xml"/><Default Extension="ayaz" ContentType="text/plain"/>
+<Default Extension="png" ContentType="image/png"/>
 <Default Extension="exe" ContentType="application/octet-stream"/>
 <Default Extension="dll" ContentType="application/octet-stream"/><Default Extension="so" ContentType="application/octet-stream"/>
 <Default Extension="dylib" ContentType="application/octet-stream"/>

@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/marka/logo.png" width="140" alt="Ayaz logosu"></p>
+
 # Ayaz
 
 **Türkçe programlama dili.** Anahtar sözcükleri, hata mesajları ve döngülerinin cümle dizilişi Türkçe.
