@@ -48,6 +48,18 @@ Ayaz ile eğitilen bir sinir ağının kaybı ([örneğin tamamı](ornekler/graf
 
 ![Çizgi grafiği](docs/gorseller/egitim.svg)
 
+## Windows uygulaması: LAN tarayıcı
+
+`arayüz` ve `ağ` kitaplıklarıyla (yalnızca Windows) yazılmış, yerel ağınızdaki cihazları listeleyen pencereli bir program: [ornekler/lan_tarayici](ornekler/lan_tarayici/) (yapısı ve açıklaması klasörün içinde).
+
+![LAN Tarayıcı (örnek verilerle)](ornekler/lan_tarayici/ekran.png)
+
+```powershell
+./bin/ayaz.exe ornekler/lan_tarayici/tarayici.ayaz
+```
+
+Yalnızca kendi ağınızı ya da tarama izniniz olan ağları tarayın.
+
 ## Özellikler
 
 - Değişken, sabit, işlev, kapanış, sınıf, kalıtım, liste, sözlük, hata yakalama

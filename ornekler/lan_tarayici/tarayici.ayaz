@@ -1,0 +1,136 @@
+# LAN Tarayıcı: yerel ağınızdaki açık cihazları listeler (Windows).
+kullan "arayüz"
+kullan "ağ"
+kullan dosya
+kullan zaman
+
+değişken kartlar = ağ.bağdaştırıcılar()
+doğrula(uzunluk(kartlar) > 0, "açık bir ağ bağlantısı bulunamadı")
+değişken kart = kartlar[0]
+değişken sınırlar = ağ.aralık(kart["ip"], kart["önek"])
+
+arayüz.pencere("Ayaz LAN Tarayıcı", 820, 500)
+arayüz.etiket(16, 14, 780, 20, "Bağlantı: {kart["ad"]}   Bu bilgisayar: {kart["ip"]}   Ağ geçidi: {kart["geçit"]}")
+arayüz.etiket(16, 49, 70, 20, "Başlangıç")
+değişken ilk_kutu = arayüz.giriş(88, 46, 130, 26, sınırlar[0])
+arayüz.etiket(232, 49, 36, 20, "Bitiş")
+değişken son_kutu = arayüz.giriş(272, 46, 130, 26, sınırlar[1])
+değişken tara = arayüz.düğme(418, 45, 90, 28, "Tara")
+değişken durdur = arayüz.düğme(514, 45, 90, 28, "Durdur")
+değişken kaydet = arayüz.düğme(610, 45, 130, 28, "CSV kaydet")
+değişken liste = arayüz.tablo(16, 86, 788, 374, [["IP adresi", 130], ["MAC adresi", 150], ["Cihaz adı", 260], ["Gecikme", 80], ["Not", 140]])
+değişken durum = arayüz.etiket(16, 470, 788, 20, "Hazır.")
+arayüz.etkin(durdur, yanlış)
+arayüz.etkin(kaydet, yanlış)
+
+değişken cihazlar = []
+değişken taranıyor = yanlış
+değişken durduruldu = yanlış
+değişken başladı = 0
+
+işlev not_yaz(ip)
+  eğer ip == kart["ip"]
+    döndür "Bu bilgisayar"
+  değilse eğer ip == kart["geçit"]
+    döndür "Ağ geçidi"
+  son
+  döndür ""
+son
+
+işlev hücreler(c)
+  değişken gecikme = "yanıt yok"
+  eğer c["ms"] != boş
+    gecikme = "{c["ms"]} ms"
+  son
+  döndür [c["ip"], c["mac"], c["ad"], gecikme, not_yaz(c["ip"])]
+son
+
+işlev başlat()
+  değişken a = ağ.ip_sayı(arayüz.metin_oku(ilk_kutu))
+  değişken b = ağ.ip_sayı(arayüz.metin_oku(son_kutu))
+  eğer a == boş veya b == boş veya b < a veya b - a >= 1024
+    arayüz.metin_yaz(durum, "Geçerli bir aralık girin (en fazla 1024 adres).")
+    döndür boş
+  son
+  dene
+    ağ.tara_başlat(ağ.sayı_ip(a), b - a + 1)
+  yakala h
+    arayüz.metin_yaz(durum, h)
+    döndür boş
+  son
+  cihazlar = []
+  arayüz.temizle(liste)
+  taranıyor = doğru
+  durduruldu = yanlış
+  başladı = zaman.saat()
+  arayüz.etkin(tara, yanlış)
+  arayüz.etkin(durdur, doğru)
+  arayüz.etkin(kaydet, yanlış)
+son
+
+# yeni sonuçları alır; tarama bitince listeyi IP sırasına dizer
+işlev güncelle()
+  değişken d = ağ.tara_durum()
+  d["yeni"] içindeki her c için
+    cihazlar.ekle(c)
+    arayüz.satır_ekle(liste, hücreler(c))
+  son
+  eğer d["sürüyor"]
+    arayüz.metin_yaz(durum, "Taranıyor: {d["biten"]}/{d["toplam"]}   bulunan: {uzunluk(cihazlar)}")
+    döndür boş
+  son
+  taranıyor = yanlış
+  cihazlar.sırala(işlev(x, y) döndür ağ.ip_sayı(x["ip"]) < ağ.ip_sayı(y["ip"]) son)
+  arayüz.temizle(liste)
+  cihazlar içindeki her c için
+    arayüz.satır_ekle(liste, hücreler(c))
+  son
+  değişken başlık = "Bitti"
+  eğer durduruldu
+    başlık = "Durduruldu"
+  son
+  değişken saniye = zaman.saat() - başladı
+  arayüz.metin_yaz(durum, "{başlık}: {uzunluk(cihazlar)} cihaz bulundu ({d["biten"]} adres, {saniye - saniye % 1} saniye).")
+  arayüz.etkin(tara, doğru)
+  arayüz.etkin(durdur, yanlış)
+  arayüz.etkin(kaydet, uzunluk(cihazlar) > 0)
+son
+
+# ağdaki cihaz adları güvenilmez: Excel'de formül sayılmasın
+işlev csv_alanı(m)
+  eğer uzunluk(m) > 0 ve m[0] içinde "=+-@"
+    m = "'" + m
+  son
+  döndür "\"" + m.değiştir("\"", "\"\"") + "\""
+son
+
+işlev csv_kaydet()
+  # baştaki görünmez BOM karakteri Excel'in Türkçe harfleri doğru açmasını sağlar
+  değişken satırlar = ["﻿IP;MAC;Ad;Gecikme;Not"]
+  cihazlar içindeki her c için
+    satırlar.ekle(hücreler(c).eşle(csv_alanı).birleştir(";"))
+  son
+  dene
+    dosya.yaz("ag_taramasi.csv", satırlar.birleştir("\n") + "\n")
+    arayüz.metin_yaz(durum, "ag_taramasi.csv dosyasına {uzunluk(cihazlar)} cihaz yazıldı.")
+  yakala h
+    arayüz.metin_yaz(durum, "Kaydedilemedi: {h}")
+  son
+son
+
+değişken olay = arayüz.bekle(150)
+olay != boş iken
+  eğer olay == tara
+    başlat()
+  değilse eğer olay == durdur
+    ağ.tara_durdur()
+    durduruldu = doğru
+  değilse eğer olay == kaydet
+    csv_kaydet()
+  son
+  eğer taranıyor
+    güncelle()
+  son
+  olay = arayüz.bekle(150)
+son
+ağ.tara_durdur()

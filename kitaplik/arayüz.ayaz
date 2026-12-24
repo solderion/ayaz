@@ -1,0 +1,18 @@
+# Arayüz: pencere, etiket, giriş kutusu, düğme ve tablo (yalnızca Windows).
+# kullan "arayüz"
+# Döngü programınızdadır:
+#   değişken olay = arayüz.bekle(100)     # düğme kimliği, 0: süre doldu, boş: kapandı
+#   olay != boş iken ... olay = arayüz.bekle(100) ... son
+kullan "arayuz_cekirdek.eklenti" olarak ç
+
+sabit pencere = ç.pencere          # (başlık, en, boy)
+sabit etiket = ç.etiket            # (x, y, en, boy, metin)
+sabit giriş = ç.giriş              # (x, y, en, boy, metin)
+sabit düğme = ç.düğme              # (x, y, en, boy, metin)
+sabit tablo = ç.tablo              # (x, y, en, boy, [[başlık, genişlik], ...])
+sabit satır_ekle = ç.satır_ekle    # (tablo, [metin, ...])
+sabit temizle = ç.temizle          # (tablo)
+sabit metin_oku = ç.metin_oku      # (öğe)
+sabit metin_yaz = ç.metin_yaz      # (öğe, metin)
+sabit etkin = ç.etkin              # (öğe, doğru/yanlış)
+sabit bekle = ç.bekle              # (milisaniye)

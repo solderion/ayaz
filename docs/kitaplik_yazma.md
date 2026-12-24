@@ -9,6 +9,8 @@ Ayaz'da Türkçe bilmek avantajdır: adlar, hata mesajları ve belgeler Türkçe
 | [`istatistik`](../kitaplik/istatistik.ayaz) | Ortalama, ortanca, sapma | Yalnızca Ayaz |
 | [`türkçe`](../kitaplik/türkçe.ayaz) | Heceleme, ünlü uyumu, ekler, sayıyı yazıya çevirme | Yalnızca Ayaz |
 | [`grafik`](../kitaplik/grafik.ayaz) | Çizgi, dağılım, sütun, pasta grafikleri (SVG) | Yalnızca Ayaz |
+| [`arayüz`](../kitaplik/arayüz.ayaz) | Pencere, düğme, tablo (yalnızca Windows) | Ayaz + [C çekirdeği](../kitaplik/cekirdek/arayuz.c) |
+| [`ağ`](../kitaplik/ağ.ayaz) | Yerel ağ taraması (yalnızca Windows) | Ayaz + [C çekirdeği](../kitaplik/cekirdek/ag.c) |
 | [`tensör`](../kitaplik/tensör.ayaz) | Matrisler ve otomatik türev | Ayaz + [C çekirdeği](../kitaplik/cekirdek/tensor_cekirdek.c) |
 | [`sinir`](../kitaplik/sinir.ayaz) | Sinir ağı katmanları, SGD | `tensör` üzerine Ayaz |
 

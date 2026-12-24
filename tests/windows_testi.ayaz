@@ -1,0 +1,33 @@
+# ağ ve arayüz kitaplıkları (yalnızca Windows)
+kullan "../kitaplik/ağ" olarak ağ
+kullan "../kitaplik/arayüz" olarak a
+
+doğrula(ağ.ip_sayı("192.168.1.10") == 3232235786 ve ağ.sayı_ip(3232235786) == "192.168.1.10", "ip çevirme")
+doğrula(ağ.ip_sayı("1.2.3") == boş ve ağ.ip_sayı("1.2.3.256") == boş ve ağ.ip_sayı("a.b.c.d") == boş, "geçersiz ip")
+doğrula(ağ.aralık("192.168.1.77", 24).birleştir(" ") == "192.168.1.1 192.168.1.254", "/24")
+doğrula(ağ.aralık("10.1.2.3", 8).birleştir(" ") == "10.1.2.1 10.1.2.254", "geniş ağ daraltılır")
+doğrula(ağ.aralık("192.168.1.77", 26).birleştir(" ") == "192.168.1.65 192.168.1.126", "/26")
+
+işlev fırlatır(f)
+  dene
+    f()
+  yakala h
+    döndür doğru
+  son
+  döndür yanlış
+son
+doğrula(fırlatır(işlev() ağ.tara_başlat("yok", 1) son), "geçersiz adres")
+doğrula(fırlatır(işlev() ağ.tara_başlat("10.0.0.1", 5000) son), "çok geniş aralık")
+doğrula(tür(ağ.bağdaştırıcılar()) == "liste", "bağdaştırıcılar")
+
+a.pencere("deneme", 300, 200)
+değişken k = a.giriş(10, 10, 100, 24, "Türkçe ığüşöç")
+doğrula(a.metin_oku(k) == "Türkçe ığüşöç", "giriş metni")
+a.metin_yaz(k, "İzmir")
+doğrula(a.metin_oku(k) == "İzmir", "metin yazma")
+değişken t = a.tablo(10, 50, 280, 140, [["Ad", 100]])
+a.satır_ekle(t, ["bir"])
+a.temizle(t)
+doğrula(a.bekle(10) == 0, "süre dolar")
+doğrula(fırlatır(işlev() a.metin_oku(999) son), "olmayan öğe")
+yazdır("TAMAM")

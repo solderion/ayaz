@@ -21,6 +21,11 @@
     }
   },
   "contributes": {
+    "configurationDefaults": {
+      "[ayaz]": {
+        "editor.unicodeHighlight.allowedCharacters": { "ı": true }
+      }
+    },
     "languages": [
       {
         "id": "ayaz",

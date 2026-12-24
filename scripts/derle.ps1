@@ -23,4 +23,11 @@ Remove-Item "$kok\ornekler\eklenti\hizli.lib", "$kok\ornekler\eklenti\hizli.exp"
 clang -O3 -shared "$kok\kitaplik\cekirdek\tensor_cekirdek.c" -o "$kok\kitaplik\tensor_cekirdek.dll"
 if ($LASTEXITCODE -ne 0) { throw "tensör çekirdeği derlenemedi" }
 Remove-Item "$kok\kitaplik\tensor_cekirdek.lib", "$kok\kitaplik\tensor_cekirdek.exp" -ErrorAction SilentlyContinue
+# arayüz ve ağ kitaplıkları (yalnızca Windows)
+foreach ($c in @(@('arayuz', '-luser32', '-lgdi32', '-lcomctl32', '-Wl,/MANIFEST:EMBED,/MANIFESTUAC:NO'), @('ag', '-liphlpapi', '-lws2_32'))) {
+  $ad = $c[0]; $baglar = $c[1..($c.Length - 1)]
+  clang -O2 -Wno-deprecated-declarations -shared "$kok\kitaplik\cekirdek\$ad.c" -o "$kok\kitaplik\${ad}_cekirdek.dll" $baglar
+  if ($LASTEXITCODE -ne 0) { throw "$ad çekirdeği derlenemedi" }
+  Remove-Item "$kok\kitaplik\${ad}_cekirdek.lib", "$kok\kitaplik\${ad}_cekirdek.exp" -ErrorAction SilentlyContinue
+}
 Write-Host "Hazır: $kok\bin\ayaz.exe"

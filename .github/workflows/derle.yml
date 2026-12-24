@@ -28,6 +28,7 @@ jobs:
           ./bin/ayaz.exe tests/tensor_testi.ayaz
           ./bin/ayaz.exe tests/turkce_testi.ayaz
           ./bin/ayaz.exe tests/grafik_testi.ayaz
+          ./bin/ayaz.exe tests/windows_testi.ayaz
           ./bin/ayaz.exe paketle ornekler/tanitim.ayaz -o "$env:RUNNER_TEMP/tanitim.exe"
           & "$env:RUNNER_TEMP/tanitim.exe"
       - uses: actions/upload-artifact@v4

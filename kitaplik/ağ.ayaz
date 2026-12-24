@@ -1,0 +1,39 @@
+# Ağ: yerel bağdaştırıcılar ve yerel ağ taraması (yalnızca Windows).  kullan "ağ"
+kullan "ag_cekirdek.eklenti" olarak ç
+kullan matematik
+
+sabit bağdaştırıcılar = ç.bağdaştırıcılar
+sabit tara_başlat = ç.tara_başlat      # (ilk_ip, adet)
+sabit tara_durum = ç.tara_durum
+sabit tara_durdur = ç.tara_durdur
+
+# "192.168.1.10" -> sayı; geçersizse boş
+işlev ip_sayı(ip)
+  değişken parçalar = ip.kırp().böl(".")
+  eğer uzunluk(parçalar) != 4
+    döndür boş
+  son
+  değişken n = 0
+  parçalar içindeki her p için
+    değişken v = sayı(p)
+    eğer v == boş veya v < 0 veya v > 255 veya v != matematik.taban(v)
+      döndür boş
+    son
+    n = n * 256 + v
+  son
+  döndür n
+son
+
+işlev sayı_ip(n)
+  döndür "{matematik.taban(n / 16777216) % 256}.{matematik.taban(n / 65536) % 256}.{matematik.taban(n / 256) % 256}.{n % 256}"
+son
+
+# adresin ait olduğu ağdaki ilk ve son cihaz adresi; /22'den geniş ağlarda /24
+işlev aralık(ip, önek)
+  eğer önek < 22 veya önek > 30
+    önek = 24
+  son
+  değişken boy = 2 ^ (32 - önek)
+  değişken taban = matematik.taban(ip_sayı(ip) / boy) * boy
+  döndür [sayı_ip(taban + 1), sayı_ip(taban + boy - 2)]
+son
